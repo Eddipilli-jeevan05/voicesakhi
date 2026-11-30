@@ -6,7 +6,10 @@ import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAuth } from '@/context/AuthContext';
 import { fadeInUp, bannerVariants, transitions } from '@/lib/motion';
-import { EyeIcon, EyeOffIcon, AlertCircleIcon } from '@/components/ui/icons';
+import { EyeIcon, EyeOffIcon, AlertCircleIcon, CopyIcon, CheckIcon } from '@/components/ui/icons';
+
+const DEMO_EMAIL = 'voicesakhi.demo@chandur.phc.in';
+const DEMO_PASSWORD = 'VSakhi!Demo2026#Field';
 
 /* Signature: Waveform Mark */
 function WaveformMark({ className = '' }: { className?: string }) {
@@ -29,6 +32,32 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [copiedField, setCopiedField] = useState<'email' | 'password' | null>(null);
+
+  const handleCopy = async (text: string, field: 'email' | 'password') => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const textArea = document.createElement('textarea');
+        textArea.value = text;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+      }
+      setCopiedField(field);
+      setTimeout(() => setCopiedField(null), 2000);
+    } catch (err) {
+      console.warn('Failed to copy credentials:', err);
+    }
+  };
+
+  const handleAutoFill = () => {
+    setEmail(DEMO_EMAIL);
+    setPassword(DEMO_PASSWORD);
+    setLocalError(null);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,10 +87,10 @@ export default function LoginPage() {
         variants={fadeInUp}
         initial="hidden"
         animate="visible"
-        className="mx-auto w-full max-w-sm space-y-8"
+        className="mx-auto w-full max-w-sm space-y-6"
       >
         {/* Brand */}
-        <div className="text-center space-y-3">
+        <div className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center gap-2 text-forest-800">
             <WaveformMark />
             <span className="text-lg font-medium tracking-tight text-earth-primary">
@@ -71,9 +100,92 @@ export default function LoginPage() {
           <h1 className="text-2xl font-medium tracking-tight text-earth-primary">
             Welcome to VoiceSakhi
           </h1>
+          <p className="text-xs text-earth-muted">
+            Voice-first documentation assistant for ASHA workers
+          </p>
         </div>
 
-        {/* Form */}
+        {/* Hackathon Demo Access Card */}
+        <div className="bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl p-4 shadow-xs text-earth-primary space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="inline-block w-2 h-2 rounded-full bg-forest-600 animate-pulse" />
+              <span className="text-xs font-semibold uppercase tracking-wider text-forest-800">
+                Hackathon Demo Access
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleAutoFill}
+              className="text-xs font-medium text-forest-800 hover:text-forest-900 bg-white border border-forest-200 hover:border-forest-300 px-2 py-0.5 rounded shadow-2xs transition-colors flex items-center gap-1 active:scale-95"
+              title="Click to fill form with demo credentials"
+            >
+              <span>Auto-fill</span>
+            </button>
+          </div>
+
+          <div className="space-y-2 text-xs">
+            {/* Email Row */}
+            <div className="flex items-center justify-between bg-white/80 p-2 rounded-md border border-forest-100 gap-2">
+              <div className="min-w-0 flex-1">
+                <span className="text-[10px] uppercase font-semibold text-earth-muted block leading-none mb-0.5">
+                  Email
+                </span>
+                <span className="font-mono text-[11px] text-earth-primary select-all truncate block">
+                  {DEMO_EMAIL}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleCopy(DEMO_EMAIL, 'email')}
+                className="p-1 rounded text-earth-muted hover:text-forest-800 hover:bg-forest-50 transition-colors shrink-0"
+                aria-label="Copy demo email"
+              >
+                {copiedField === 'email' ? (
+                  <span className="flex items-center gap-1 text-[11px] text-forest-700 font-medium">
+                    <CheckIcon size={13} className="text-forest-600" />
+                    Copied
+                  </span>
+                ) : (
+                  <CopyIcon size={14} />
+                )}
+              </button>
+            </div>
+
+            {/* Password Row */}
+            <div className="flex items-center justify-between bg-white/80 p-2 rounded-md border border-forest-100 gap-2">
+              <div className="min-w-0 flex-1">
+                <span className="text-[10px] uppercase font-semibold text-earth-muted block leading-none mb-0.5">
+                  Password
+                </span>
+                <span className="font-mono text-[11px] text-earth-primary select-all truncate block">
+                  {DEMO_PASSWORD}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleCopy(DEMO_PASSWORD, 'password')}
+                className="p-1 rounded text-earth-muted hover:text-forest-800 hover:bg-forest-50 transition-colors shrink-0"
+                aria-label="Copy demo password"
+              >
+                {copiedField === 'password' ? (
+                  <span className="flex items-center gap-1 text-[11px] text-forest-700 font-medium">
+                    <CheckIcon size={13} className="text-forest-600" />
+                    Copied
+                  </span>
+                ) : (
+                  <CopyIcon size={14} />
+                )}
+              </button>
+            </div>
+          </div>
+
+          <p className="text-[11px] text-forest-800/80 leading-tight">
+            Role: <strong>K. Lakshmi Devi</strong> (ASHA Worker · Thungathurthy PHC)
+          </p>
+        </div>
+
+        {/* Form Card */}
         <div className="bg-canvas-card p-6 border border-canvas-border rounded-xl shadow-xs space-y-5">
           <form className="space-y-4" onSubmit={handleSubmit} noValidate>
             <AnimatePresence>
@@ -152,10 +264,10 @@ export default function LoginPage() {
             </motion.button>
           </form>
 
-          {/* Demo account */}
+          {/* Context footnote */}
           <div className="pt-4 border-t border-canvas-border text-center">
             <p className="text-xs text-earth-muted">
-              Demo account: K. Lakshmi Devi · Thungathurthy
+              VoiceSakhi · Empowering healthcare fieldwork
             </p>
           </div>
         </div>

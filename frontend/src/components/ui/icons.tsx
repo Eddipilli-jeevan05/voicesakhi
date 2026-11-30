@@ -83,6 +83,19 @@ export const CheckCircleIcon: React.FC<IconProps> = ({ size = 18, strokeWidth = 
   </svg>
 );
 
+export const CheckIcon: React.FC<IconProps> = ({ size = 18, strokeWidth = 1.5, ...props }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...defaultProps} strokeWidth={strokeWidth} {...props}>
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
+
+export const CopyIcon: React.FC<IconProps> = ({ size = 18, strokeWidth = 1.5, ...props }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...defaultProps} strokeWidth={strokeWidth} {...props}>
+    <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+  </svg>
+);
+
 export const AlertCircleIcon: React.FC<IconProps> = ({ size = 18, strokeWidth = 1.5, ...props }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" {...defaultProps} strokeWidth={strokeWidth} {...props}>
     <circle cx="12" cy="12" r="10" />
