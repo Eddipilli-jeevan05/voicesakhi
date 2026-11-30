@@ -17,6 +17,8 @@ coverage/
 *.sqlite
 *.db
 *.log
+*backup*.json
+backend/prisma/*backup*
 tmp/
 temp/
 
@@ -30,3 +32,6 @@ Thumbs.db
 playwright-report/
 test-results/
 artifacts/
+scratch/
+*.mp3
+*.tsbuildinfo

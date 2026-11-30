@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* DM Sans — warm humanist sans, excellent Latin readability */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Noto+Sans+Telugu:wght@400;500;600&display=swap');
+
+:root {
+  --background: #f7f4ee;
+  --foreground: #1f1b16;
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: 'DM Sans', 'Noto Sans Telugu', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'kern' 1;
+}
+
+/* Base form field contrast rules */
+input, textarea, select {
+  color: #252923;
+  caret-color: #0f4c37;
+}
+
+input::placeholder, textarea::placeholder {
+  color: #8A8A80;
+  opacity: 1;
+}
+
+/* Ensure autofill maintains dark readable text */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus {
+  -webkit-text-fill-color: #252923 !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Tabular figures on numerical displays */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessible focus ring — forest accent */
+:focus-visible {
+  outline: 2px solid #0f4c37;
+  outline-offset: 2px;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Smooth scrolling for supported browsers */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

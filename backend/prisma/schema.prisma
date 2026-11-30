@@ -1,0 +1,208 @@
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// 1. Primary Health Centres
+model Phc {
+  id        String    @id @default(uuid()) @db.Uuid
+  name      String    @db.VarChar(255)
+  code      String?   @db.VarChar(50)
+  address   String?   @db.Text
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  villages  Village[]
+
+  @@map("phcs")
+}
+
+// 2. Villages (belongs to exactly one PHC)
+model Village {
+  id        String      @id @default(uuid()) @db.Uuid
+  phcId     String      @map("phc_id") @db.Uuid
+  name      String      @db.VarChar(255)
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  phc        Phc         @relation(fields: [phcId], references: [id], onDelete: Restrict)
+  worker     Worker?
+  households Household[]
+
+  @@unique([phcId, name])
+  @@map("villages")
+}
+
+// 3. Workers (1-to-1 assignment with Village via unique village_id)
+model Worker {
+  id                String      @id @default(uuid()) @db.Uuid
+  authUserId        String?     @unique @map("auth_user_id") @db.Uuid
+  villageId         String      @unique @map("village_id") @db.Uuid
+  fullName          String      @map("full_name") @db.VarChar(255)
+  phone             String?     @map("phone") @db.VarChar(20)
+  preferredLanguage String      @default("te") @map("preferred_language") @db.VarChar(10)
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  village           Village     @relation(fields: [villageId], references: [id], onDelete: Restrict)
+  visits            Visit[]
+  followUps         FollowUp[]
+  conversations     Conversation[]
+  conversationTurns ConversationTurn[]
+
+  @@map("workers")
+}
+
+// 4. Households (belongs to exactly one Village)
+model Household {
+  id            String        @id @default(uuid()) @db.Uuid
+  villageId     String        @map("village_id") @db.Uuid
+  householdCode String?       @map("household_code") @db.VarChar(50)
+  address       String?       @map("address") @db.Text
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  village       Village       @relation(fields: [villageId], references: [id], onDelete: Restrict)
+  beneficiaries Beneficiary[]
+  visits        Visit[]
+  followUps     FollowUp[]
+  conversationTurns ConversationTurn[]
+
+  @@index([villageId])
+  @@map("households")
+}
+
+// 5. Beneficiaries (belongs to exactly one Household)
+model Beneficiary {
+  id                 String             @id @default(uuid()) @db.Uuid
+  householdId        String             @map("household_id") @db.Uuid
+  fullName           String             @map("full_name") @db.VarChar(255)
+  dateOfBirth        DateTime?          @map("date_of_birth") @db.Date
+  gender             String?            @map("gender") @db.VarChar(20)
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  household          Household          @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  visitBeneficiaries VisitBeneficiary[]
+  followUps          FollowUp[]
+  conversationTurns  ConversationTurn[]
+
+  @@unique([id, householdId])
+  @@index([householdId])
+  @@map("beneficiaries")
+}
+
+// 6. Confirmed Visits
+model Visit {
+  id                 String             @id @default(uuid()) @db.Uuid
+  workerId           String             @map("worker_id") @db.Uuid
+  householdId        String             @map("household_id") @db.Uuid
+  visitDate          DateTime           @map("visit_date") @db.Timestamptz(6)
+  language           String             @map("language") @db.VarChar(10)
+  summary            String             @map("summary") @db.Text
+  notes              String?            @map("notes") @db.Text
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  worker             Worker             @relation(fields: [workerId], references: [id], onDelete: Restrict)
+  household          Household          @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  visitBeneficiaries VisitBeneficiary[]
+  followUps          FollowUp[]
+
+  @@unique([id, householdId])
+  @@index([workerId])
+  @@index([householdId])
+  @@map("visits")
+}
+
+// 7. Visit-Beneficiary Association (Composite PK)
+model VisitBeneficiary {
+  visitId       String      @map("visit_id") @db.Uuid
+  beneficiaryId String      @map("beneficiary_id") @db.Uuid
+
+  visit         Visit       @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  beneficiary   Beneficiary @relation(fields: [beneficiaryId], references: [id], onDelete: Cascade)
+
+  @@id([visitId, beneficiaryId])
+  @@map("visit_beneficiaries")
+}
+
+// 8. Follow-up Tracking
+enum FollowUpStatus {
+  pending
+  in_progress
+  completed
+  cancelled
+
+  @@map("follow_up_status")
+}
+
+model FollowUp {
+  id            String         @id @default(uuid()) @db.Uuid
+  workerId      String         @map("worker_id") @db.Uuid
+  householdId   String         @map("household_id") @db.Uuid
+  beneficiaryId String?        @map("beneficiary_id") @db.Uuid
+  sourceVisitId String?        @map("source_visit_id") @db.Uuid
+  title         String         @map("title") @db.VarChar(255)
+  description   String?        @map("description") @db.Text
+  dueDate       DateTime?      @map("due_date") @db.Date
+  status        FollowUpStatus @default(pending)
+  completedAt   DateTime?      @map("completed_at") @db.Timestamptz(6)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  worker        Worker         @relation(fields: [workerId], references: [id], onDelete: Restrict)
+  household     Household      @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  beneficiary   Beneficiary?   @relation(fields: [beneficiaryId], references: [id], onDelete: SetNull)
+  sourceVisit   Visit?         @relation(fields: [sourceVisitId], references: [id], onDelete: SetNull)
+
+  @@index([workerId])
+  @@index([householdId])
+  @@index([status])
+  @@map("follow_ups")
+}
+
+// 9. Conversations (Persistent multi-turn sessions scoped to worker)
+model Conversation {
+  id        String             @id @default(uuid()) @db.Uuid
+  workerId  String             @map("worker_id") @db.Uuid
+  title     String?            @db.VarChar(255)
+  isActive  Boolean            @default(true) @map("is_active")
+  createdAt DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  worker    Worker             @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  turns     ConversationTurn[]
+
+  @@index([workerId, isActive])
+  @@map("conversations")
+}
+
+// 10. Conversation Turns (Historical turns with captured context and resolution states)
+model ConversationTurn {
+  id                    String        @id @default(uuid()) @db.Uuid
+  conversationId        String        @map("conversation_id") @db.Uuid
+  workerId              String        @map("worker_id") @db.Uuid
+  turnIndex             Int           @map("turn_index")
+  userTranscript        String        @map("user_transcript") @db.Text
+  detectedIntent        String?       @map("detected_intent") @db.VarChar(100)
+  resolvedHouseholdId   String?       @map("resolved_household_id") @db.Uuid
+  resolvedBeneficiaryId String?       @map("resolved_beneficiary_id") @db.Uuid
+  systemResponse        String?       @map("system_response") @db.Text
+  executionStatus       String?       @map("execution_status") @db.VarChar(50)
+  createdAt             DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  conversation          Conversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  worker                Worker        @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  resolvedHousehold     Household?    @relation(fields: [resolvedHouseholdId], references: [id], onDelete: SetNull)
+  resolvedBeneficiary   Beneficiary?  @relation(fields: [resolvedBeneficiaryId], references: [id], onDelete: SetNull)
+
+  @@index([conversationId, turnIndex])
+  @@index([workerId])
+  @@map("conversation_turns")
+}

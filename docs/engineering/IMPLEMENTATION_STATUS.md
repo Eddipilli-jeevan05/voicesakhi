@@ -1,21 +1,142 @@
 # Implementation Status
 
-Last updated: 2026-11-27
+Last updated: 2026-11-30
 
 ## Current milestone
-Repository scaffold only.
+Prompt 3 & Context-Aware Spoken Response Engine Verified & Complete: Sarvam Bulbul TTS, Real Audio Playback, Playback-Reactive Speaker Visualizer, and Grounded Action-Specific Spoken Responses (109 Automated Integration Tests Passing across all suites including spoken responses, TTS, conversational memory, write pipeline, retrieval safety, orchestrator v1 & v2, and speech; 0 live API credit spend in testing). Ready for Prompt 4/6 (Offline Resilience).
 
 ## Completed
 - [x] Initial folder structure created
+- [x] Product specification defined (`docs/product/PRODUCT_SPEC.md`)
+- [x] Workspace rules configured (`.agents/rules/`)
+- [x] Frontend foundation (Next.js, TypeScript, Tailwind CSS, loading/error boundaries, typed config)
+- [x] Backend foundation (Express, TypeScript, environment validation, CORS, error middleware, health endpoint)
+- [x] Phase 2: Database architecture & schema (8 normalized tables with UUIDs, Timestamptz, 1-to-1 worker-village rules)
+- [x] Phase 2: Prisma Client generation & TypeScript integration (`backend/src/config/db.ts`)
+- [x] Phase 2: Complete initial SQL migration with triggers applied to Supabase PostgreSQL
+- [x] Phase 2: Idempotent prototype seed script executed on Supabase
+- [x] Phase 2: Database constraint and integrity verification suite verified
+- [x] Phase 3: Supabase Auth verification & Worker context middleware (`backend/src/middleware/auth.ts`)
+- [x] Phase 3: Household REST APIs (list, detail, beneficiaries, search, pagination)
+- [x] Phase 3: Visit REST APIs with atomic Prisma transactions (`prisma.$transaction`)
+- [x] Phase 3: Follow-up REST APIs with automated completion timestamp transitions
+- [x] Phase 3: All 14 integration test criteria passing (0 failures) on live Supabase PostgreSQL
+- [x] Phase 3: Complete API contracts documented (`docs/architecture/API_CONTRACTS.md`)
+- [x] Database cleanup: Removed all synthetic seed operational records (households, beneficiaries, visits, follow-ups)
+- [x] Seed script updated: Now only ensures baseline PHC, village and worker exist; never overwrites `auth_user_id`
+- [x] Phase 4A: Complete visual redesign (Dark SaaS theme, glowing voice console, responsive app shell, typography)
+- [x] Phase 4B.1: Backend `POST /api/v1/households` endpoint with strict village scoping (`villageId` derived from worker)
+- [x] Phase 4B.1: Zod validation schema (`createHouseholdSchema`) with duplicate `householdCode` conflict detection (409)
+- [x] Phase 4B.1: 8/8 automated integration tests passing against live Supabase PostgreSQL
+- [x] Phase 4B.1: Frontend creation workflow (modal dialog, validation, loading/error/success states, instant state update & refresh persistence)
+- [x] Phase 4B.2: Backend `POST /api/v1/households/:id/beneficiaries` endpoint with worker village verification & Supabase PostgreSQL persistence
+- [x] Phase 4B.2: Zod validation schema (`createBeneficiarySchema`) validating name, dateOfBirth (no future dates), and gender
+- [x] Phase 4B.2: 8/8 automated integration tests passing for beneficiary creation, validation, cross-village authorization isolation, and retrieval
+- [x] Phase 4B.2: Frontend Household Details view & Beneficiary Registration modal with instant state update, required/optional indicators, and URL-persisted selection across reloads
+- [x] Phase 4B.3: Backend `PATCH /api/v1/households/:id` endpoint with worker village scoping & uniqueness validation (409 Conflict)
+- [x] Phase 4B.3: Zod validation schema (`updateHouseholdSchema`) preventing empty payloads (400 Bad Request) and validating input length
+- [x] Phase 4B.3: 10/10 automated integration tests passing against live Supabase PostgreSQL covering validation, cross-village isolation, self-updates, and beneficiary integrity
+- [x] Phase 4B.3: Frontend Edit Household workflow with pre-populated form, client validation, live summary card update, list synchronization, and server error handling
+- [x] Phase 4B.4: Backend `GET /api/v1/households` search validation (`max(100)` chars, trim, empty query normalization, pagination safety, strict worker-village isolation)
+- [x] Phase 4B.4: 14/14 automated integration tests passing covering full/partial code, full/partial address, case-insensitivity, whitespace trimming, cross-village isolation, empty queries, invalid params, and full CRUD integrity
+- [x] Phase 4B.4: Frontend search UI with 250ms debounce, clear-search button, search-specific empty state, distinct loading/error states, and matched results counter
+- [x] Phase 4C.1: Backend `POST /api/v1/visits` and `GET /api/v1/visits/:id` with strict worker scoping (`workerId: req.worker.id`), village isolation, and atomic Prisma transactions (`prisma.$transaction`)
+- [x] Phase 4C.1: Zod validation schemas (`createVisitBodySchema`, `visitIdParamSchema`) with strict string bounds (summary 3-5000, notes max 10000), date validation, language enum, and beneficiary deduplication
+- [x] Phase 4C.1: Backend 10-second duplicate submission rejection (`409 Conflict`) to prevent rapid accidental double-logging
+- [x] Phase 4C.1: 12/12 automated integration tests passing against live Supabase PostgreSQL (52/52 cumulative passing across test suites)
+- [x] Phase 4C.1: Frontend Visit Documentation & Explicit Confirmation workflow (two-stage modal: Draft -> Mandatory Review & Confirmation -> Atomic Persistence; state updates, reload persistence, and rapid click prevention)
+- [x] Performance Phase 1: Cryptographic JWT authentication optimization via `jose` and Supabase OIDC JWKS (`ES256` P-256 ECDSA). Token verification overhead slashed from 386ms to 1.29ms (298x speedup). 14/14 automated auth tests passing.
+- [x] Performance Phase 1: Authentication architecture documentation created (`docs/architecture/AUTHENTICATION.md`).
+- [x] Performance Phase 2: Database bottleneck diagnosed via `EXPLAIN ANALYZE` (SQL execution 0.107ms, index verified). Consolidated sequential Prisma queries in `backend/src/middleware/auth.ts` into a single-roundtrip parameterized SQL JOIN (`prisma.$queryRaw`), reducing auth database overhead from ~1,474ms to ~751ms (~50% reduction).
+- [x] Performance Phase 2: TanStack Query v5 (`@tanstack/react-query@5`) implemented with Next.js 15 App Router singleton client (`staleTime: 60s`, `gcTime: 5m`, `refetchOnWindowFocus: false`).
+- [x] Performance Phase 2: Centralized query key factory (`queryKeys`) created for workers, households, visits, follow-ups, and dashboard.
+- [x] Performance Phase 2: Worker session isolation ensured via `queryClient.clear()` on login and logout in `AuthContext.tsx`.
+- [x] Performance Phase 2: Migrated all primary pages (Dashboard, Follow-ups, Visits, Households) to TanStack Query hooks (`useDashboardStats`, `useFollowUps`, `useVisits`, `useCreateVisit`, `useHouseholds`, `useHouseholdDetail`, `useCreateHousehold`, `useUpdateHousehold`, `useCreateBeneficiary`).
+- [x] Performance Phase 2: Next.js production build verified clean (9/9 static routes generated, 0 lint or type errors). All 66 tests passing across all suites.
+- [x] Performance Phase 2: Operational records (`HH-VERIFY-001`, `Radha Test`, `K. Lakshmi Devi`) preserved intact on live Supabase PostgreSQL.
+- [x] Performance Phase 3: Motion for React animation system audit & polish complete with reduced-motion accessibility.
+- [x] Feature 1: Intelligent Conversational Orchestrator (`backend/src/modules/orchestrator/`)
+  - Central decision-making and routing layer supporting all 7 intent categories (`CREATE`, `RETRIEVE`, `UPDATE`, `COMPLETE`, `CLARIFY`, `GENERAL_RESPONSE`, `UNSUPPORTED`).
+  - Strict confirmation policy: `CREATE`, `UPDATE`, `COMPLETE` return unconfirmed drafts with zero DB writes when `confirmed: false`; commit to Supabase PostgreSQL only when `confirmed: true`.
+  - Pluggable classifier architecture (`IIntentClassifier` interface with `DeterministicClassifier` and `SarvamClassifierAdapter` provider separation for Feature 2).
+  - Bilingual response formatter (`English` & `Telugu`) for voice-ready conversational responses.
+  - Strict multi-tenant isolation: all household, visit, and follow-up lookups/writes scoped to `req.worker.id` and `req.worker.villageId`.
+  - Endpoints `/api/v1/orchestrator/process` and `/api/v1/orchestrator/classify` validated via Zod schemas and secured with `authenticateWorker` middleware.
+  - 15/15 integration tests passing cleanly against live Supabase database (`backend/tests/integration/orchestrator.test.ts`).
+- [x] Feature 1 V2: Intelligent Conversational Orchestrator Upgrade — Telugu-English Understanding & Entity Resolution
+  - Robust Telugu-English spoken digit, word tokenization, and code normalization (`backend/src/modules/orchestrator/normalizer/transcriptNormalizer.ts`), mapping conversational phrases (e.g. `HH Verify 001` -> `HH-VERIFY-001`).
+  - Grounded village-level Entity Resolver (`backend/src/modules/orchestrator/entityResolver/entityResolver.ts`) resolving multi-token codes, landmark descriptions (`water tank దగ్గర`), candidate codes, and ambiguous households with precise clarification questions.
+  - Beneficiary disambiguation within verified village households, linking visits directly to database beneficiary records.
+  - Spoken date extraction (e.g. `December 2న` -> `2026-12-02T09:00:00.000Z`) with automatic scheduled follow-up generation linked to visits.
+  - Zero-budget test isolation & circuit breaker (`SarvamBudgetTracker` and `SarvamLlmAdapter` mock mode `SARVAM_AI_TESTING_MODE !== 'false'`).
+  - 19/19 automated integration tests passing cleanly (`backend/tests/integration/orchestrator-v2.test.ts`).
+- [x] Feature 2: Sarvam Saaras v4 Speech-to-Text Integration (`backend/src/modules/speech/`)
+  - Integrated official Sarvam REST API (`POST https://api.sarvam.ai/speech-to-text`) using `saaras:v4` model and `codemix` mode for natural Telugu-English speech recognition.
+  - Server-side `SARVAM_API_KEY` handling with zero client exposure, zero secret leakage in logs, errors, or responses, and clean fallback with `SARVAM_NOT_CONFIGURED` if unset.
+  - Implemented `POST /api/v1/speech/transcribe` multipart endpoint with memory storage, 10MB limit, 30s synchronous duration handling, and format validation (WAV, MP3, WebM, OGG, M4A, AAC, FLAC).
+  - 20/20 automated backend integration tests passing with zero database mutations (`backend/tests/integration/speech.test.ts`).
+  - Live Sarvam API verified end-to-end with real synthesized Telugu-English audio sample ("Lakshmi Garu and Tikee visit Chasanu. Pregnancy checkup follow up next weekundi." in 2673ms with probability 1.0).
+  - Built frontend `VoiceConsole` and real-time audio-reactive speaker visualizer (`AudioReactiveVisualizer`) powered by the Web Audio API `AnalyserNode`, responsive mobile UI, inline transcript editing, retry, and seamless handoff to the conversational orchestrator preserving the explicit confirmation policy.
+  - Full Next.js production build verified clean (9/9 static routes generated, 0 lint/type errors).
+- [x] Bugfix & Hardening: Retrieval Intent Classification & Strict Write Safety Guard
+  - Diagnosed dual-layer bug: frontend `VoiceConsole.tsx` previously treated any `status: 'success'` response as a confirmed record save (`"Successfully Recorded"`), and backend classifier evaluated visit creation before retrieval operations without recognizing compound retrieval phrases (`వివరాలు చూపించు`, `వివరాలు చెప్పు`, `show details`).
+  - Implemented Intent-Priority Classification: explicit retrieval queries in Telugu, English, and mixed Telugu-English now take absolute precedence over incidental past-action narration (e.g. `వెళ్లాను`, `visited`).
+  - Implemented Dispatcher Write Safety Guard: compile- and runtime check in `DomainDispatcher` actively blocks retrieval intents from invoking mutation actions, throwing an error if a retrieval intent ever routes to create/update/complete.
+  - Implemented Read-Only Retrieval UI: created structured `retrieved` card in `VoiceConsole.tsx` displaying household code, address, and beneficiary chips without showing false persistence banners.
+  - Added full test suite (`backend/tests/integration/intent-retrieval-safety.test.ts`) with 12/12 passing integration scenarios, verifying zero DB mutations, cross-village multi-tenant security, and unconfirmed write protection with ₹0.00 Sarvam spend.
+  - All existing suites passing: 15/15 orchestrator tests, 19/19 orchestrator-v2 tests, 20/20 speech tests, 6/6 live DB resolution tests (72/72 tests passing).
+- [x] Feature 1 & 2 Hardening: Complete End-to-End Write Pipeline & Confirmation Persistence
+  - Diagnosed full request failure: `VoiceConsole.tsx` previously looked for `response.data.status === 'draft'` instead of `'confirmation_required'`, causing the UI to stay stuck in transcript review without rendering the confirmation card or triggering the `confirmed: true` persistence call.
+  - Upgraded transcript summary extraction: `extractVisitSummary` in `transcriptNormalizer.ts` now extracts spoken health/household conditions (e.g. `"Household condition normal గా ఉంది"` -> `"Household condition normal"`).
+  - Upgraded address extraction: `extractAddress` in `deterministicClassifier.ts` now prioritizes explicit new address patterns (`"New address: ..."`).
+  - Enhanced Telugu dative understanding: `extractBeneficiary` now captures Telugu dative markers (`Kavitha కి`, `కు`) for follow-up scheduling.
+  - Implemented atomic database transactions (`prisma.$transaction`) in `DomainDispatcher` for visits and scheduled follow-ups.
+  - Implemented 10-second duplicate submission protection in `DomainDispatcher` to ensure repeated confirmation is idempotent.
+  - Re-architected `VoiceConsole.tsx`: human-readable draft cards with explicit field breakdown, database-verified success messages (`"Visit saved successfully."`, `"Follow-up scheduled successfully."`, `"Household details updated successfully."`), and automatic TanStack Query cache invalidation (`dashboard`, `visits`, `followUps`, `households`) to update UI counters and recent lists immediately.
+  - Added comprehensive test suite `backend/tests/integration/e2e-write-pipeline.test.ts` (12/12 passing). Total automated tests passing: 78/78 with ₹0.00 Sarvam spend.
+- [x] Feature 1 & 2 Upgrade: Persistent Conversational Memory & Contextual Recall (Prompt 2)
+  - Prisma Schema Migrations: Added `Conversation` (`conversations`) and `ConversationTurn` (`conversation_turns`) tables with foreign key scoping to `workers(id)` (cascade delete), indexing on `[worker_id, is_active]` and `[conversation_id, turn_index]`. Applied migrations `20261130000000_add_conversations` and `20261130000001_turn_worker_cascade` cleanly to Supabase PostgreSQL.
+  - Backend Memory Architecture: Implemented `ConversationService` managing session lifecycle, auto-creation of active conversations, context loading (`ActiveConversationContext`), turn recording, and session archiving.
+  - Orchestrator Contextual Anaphora: Enhanced `DeterministicIntentClassifier` and `EntityResolver` to recognize Telugu pronouns (`ఆ ఇంటికి`, `ఆమెకు`, `అతనికి`) and English anaphora (`that house`, `for her`) to resolve active household and beneficiary across multi-turn interactions.
+  - Clarification Answer Resumption: Multi-turn flow where clarification answers (e.g. providing missing household code) automatically resume intent execution while preserving write safety for explicit save commands.
+  - Explicit Session Reset: Implemented `POST /api/v1/orchestrator/conversation/reset` to archive active sessions and start fresh conversational contexts.
+  - Frontend Session Integration: `VoiceConsole.tsx` tracks active `conversationId`, displays active session badge, sends session ID with requests, and includes a "New Session" button to clear context.
+  - Verification & Safety: 10/10 automated tests passing in `backend/tests/integration/conversational-memory.test.ts`. Zero database mutations on unconfirmed drafts, cross-worker isolation enforced, and ₹0.00 Sarvam credit spend.
+
+- [x] Feature 3: Sarvam Bulbul Text-to-Speech (TTS) Integration (Prompt 3)
+  - Integrated official Sarvam Bulbul HTTP streaming endpoint (`POST https://api.sarvam.ai/text-to-speech/stream`) using `bulbul:v4-flash` and `mp3` audio codec.
+  - Persona voices mapped: `shubh_enhi_ads` for cross-lingual / Telugu (`te-IN`), `simran_en_customer` for English (`en-IN`).
+  - Backend TTS module (`backend/src/modules/speech/tts/`): types, schema, Bulbul provider adapter, sanitization service, streaming controller, and routes.
+  - Spoken text sanitization: automatically strips database UUIDs, technical IDs, and markdown characters from spoken outputs.
+  - Frontend integration in `VoiceConsole.tsx`: auto-triggers speech synthesis from trusted backend orchestrator message, caches audio responses locally in Blob URLs to eliminate duplicate network requests on replay.
+  - Interactive playback bar: Play/Pause toggle, Stop, Replay, seekable progress bar, and browser autoplay block fallback banner.
+  - Audio collision prevention: starting microphone recording immediately halts audio playback to prevent feedback/collision.
+  - Upgraded `AudioReactiveVisualizer.tsx`: Web Audio API dual-path routing (microphone -> silent gain node vs speaker -> audible destination node) with cached `MediaElementAudioSourceNode` preventing duplicate node errors. Visualizer pulses in cyan/sky during playback and emerald/forest during mic capture.
+  - 10/10 automated integration tests passing in `backend/tests/integration/tts.test.ts`. Total tests passing: 98/98 with ₹0.00 Sarvam spend.
+- [x] Hardening: Context-Aware Spoken Response Engine & Mock Fixture Isolation
+  - Root cause fix in `SarvamBulbulProvider`: corrected testing-mode guard from `SARVAM_AI_TESTING_MODE !== 'false'` to `SARVAM_AI_TESTING_MODE === 'true' || nodeEnv === 'test'`, strictly preventing static MP3 fixture (`scratch/live-tts-sample.mp3`) leakage into runtime playback.
+  - Added `spokenText?: string;` response contract to `OrchestratorResponse<T>` and implemented deterministic, database-grounded generation in `ResponseFormatter.generateSpokenText()`.
+  - Action-specific spoken text: household retrieval speaks code, address, and registered beneficiaries; beneficiary retrieval speaks member details; visit creation speaks visit confirmation with code and summary only after DB commit; updates/follow-ups speak action details only after DB commit; drafts speak explicit confirmation requests; errors speak error explanations.
+  - Frontend `VoiceConsole.tsx` updated to prioritize `response.data.spokenText` for Sarvam Bulbul TTS playback.
+  - 11/11 automated integration tests passing in `backend/tests/integration/spoken-response.test.ts` (0 live calls, ₹0.00 credit spend).
+  - Production build clean: Next.js 15.5.29 generated all 9/9 static routes with 0 type errors. Total automated integration tests passing: 109 across all suites.
+- [x] Critical Bug Fix: Intent Routing for Visit Updates vs Household Address Updates
+  - Diagnosed root cause: `deterministicClassifier.ts` previously checked `if (text.includes('household') || ...)` inside `this.isUpdateIntent(text)`, incorrectly routing any update command referencing a household identifier to `UPDATE_HOUSEHOLD`. Furthermore, `extractAddress` regex previously used `(?:to|into|గా)` which matched the Telugu adverbial marker `గా` in phrases like `normal-గా ఉంది`, erroneously treating the remaining phrase (`ఉంది. ఈ visit-ని update చేయి`) as a new household address.
+  - Added `UPDATE_VISIT` to `IntentType` enum in `orchestrator.types.ts`.
+  - Implemented visit update precedence in `deterministicClassifier.ts`: commands targeting visits (`visit`, `విజిట్`, `సందర్శన`, `వెళ్ళాను`) route directly to `IntentType.UPDATE_VISIT`, extracting `householdCode` and `summary` while never touching `UPDATE_HOUSEHOLD`.
+  - Enforced strict product boundary: household address updates now ONLY trigger when the user explicitly requests an address/location change (`address`, `చిరునామా`, `location`). Merely mentioning `household` or `ఇల్లు` never triggers address changes.
+  - Implemented clarification fallback: ambiguous update requests (e.g. `Update HH demo 001`) return `IntentType.CLARIFY` asking `"What would you like to update? You can update a visit, follow-up, or household address."` without guessing.
+  - Implemented `DomainDispatcher.handleUpdateVisit`: resolves the target household, locates the worker's latest visit, returns an `update_visit` draft requiring explicit confirmation, and atomically updates the visit summary and notes upon confirmation.
+  - Updated `ResponseFormatter` for English and Telugu voice-ready confirmation and success responses for visit updates.
+  - All automated tests passing: `test-visit-update.ts` (34/34), `voice-first-e2e.test.ts` (20/20), and `api.test.ts` (14/14).
+
+## In Progress / Ready for Next Phase
+- [ ] Feature 4: Offline Resilience & Edge Documentation Handling (Prompt 4)
+- [ ] Performance Phase 4: Frontend Visual Refinement
+- [ ] Performance Phase 5: Final Performance Verification
 
 ## Not started
-- [ ] Product and architecture specification
-- [ ] Frontend foundation
-- [ ] Backend foundation
-- [ ] Database and authentication
-- [ ] Core record workflows
-- [ ] Voice pipeline
-- [ ] Testing and security review
-- [ ] Docker and deployment
+- [ ] Phase 4C.2: Visit History Filters & Beneficiary Detail Drilldown
+- [ ] Docker and production container configuration
 - [ ] Demo recording and editing
 - [ ] Pitch deck

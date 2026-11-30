@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.env
+.env.*
+*.log
+dist
+build
+backend
+scratch
+artifacts
+playwright-report
+test-results
