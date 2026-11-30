@@ -72,15 +72,59 @@ npm run build --prefix frontend
 npm run start --prefix frontend
 ```
 
-## Docker Quickstart
+## Run VoiceSakhi with Docker
 
-Run the containerized frontend with a single command:
+VoiceSakhi's Next.js frontend is containerized so hackathon evaluators and organizers can launch the application locally with a single command.
 
-```bash
-docker compose up --build
-```
+### Prerequisites
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running.
+- [Git](https://git-scm.com/) installed.
 
-The application will be available at `http://localhost:3000` and automatically connects to the deployed VoiceSakhi API backend.
+### Instructions
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/Eddipilli-jeevan05/voicesakhi.git
+   ```
+
+2. **Navigate into the project directory:**
+   ```bash
+   cd voicesakhi
+   ```
+
+3. **Start the application with a single command:**
+   ```bash
+   docker compose up --build
+   ```
+
+4. **Access the application:**
+   Open [http://localhost:3000](http://localhost:3000) in your web browser.
+
+### Managing the Container
+
+- **Stop the application:** Press `Ctrl + C` in your terminal.
+- **Stop and remove containers:**
+  ```bash
+  docker compose down
+  ```
+- **Rebuild and restart:**
+  ```bash
+  docker compose up --build
+  ```
+
+### Architecture & Hosted Services
+The Docker container hosts the production Next.js frontend. The core AI and data layers remain fully hosted external services:
+- **Backend API**: Deployed on Render (`https://voicesakhi-backend.onrender.com/api/v1`).
+- **Database & Auth**: Hosted on Supabase PostgreSQL with cryptographic JWT verification.
+- **Speech AI**: Sarvam AI (Saaras STT & Bulbul TTS) accessed securely through the backend.
+
+### Custom Deployment Configuration (Optional)
+If running against an alternative backend deployment, you can configure these public environment variables in `docker-compose.yml` or via a `.env` file:
+- `NEXT_PUBLIC_API_URL` — Backend API base URL (defaults to `https://voicesakhi-backend.onrender.com/api/v1`)
+- `NEXT_PUBLIC_SUPABASE_URL` — Supabase project URL
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase publishable anonymous key
+
+*(Note: Sensitive credentials such as `SARVAM_API_KEY` and database passwords are never packaged in the frontend Docker image or repository.)*
 
 ## Health-check URL
 When the backend is running, verify its health status:

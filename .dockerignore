@@ -1,13 +1,37 @@
-node_modules
-.next
+# Version control & environments
 .git
+.gitignore
 .env
 .env.*
-*.log
+.env.local
+*.env
+
+# Dependencies & build outputs
+node_modules
+*/node_modules
+.next
+*/.next
 dist
+*/dist
 build
-backend
-scratch
-artifacts
-playwright-report
-test-results
+*/build
+out
+*/out
+
+# Backend & database
+backend/
+*.db
+*.sqlite
+*backup*
+
+# Logs & temp files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+tmp/
+temp/
+scratch/
+artifacts/
+playwright-report/
+test-results/
